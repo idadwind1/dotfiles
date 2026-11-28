@@ -25,6 +25,13 @@ selector=$(command -v slurp || printf '%s/slurp' "$(dirname "$0")")
 geometry=$("$selector") || exit 0
 [[ -n $geometry ]] || exit 0
 
+# Record the default playback device's monitor instead of the microphone.
+if ! sink=$(pactl get-default-sink) || [[ -z $sink ]]; then
+  report_status failed
+  exit 1
+fi
+audio_source="$sink.monitor"
+
 videos=$(xdg-user-dir VIDEOS) || videos="$HOME/Videos"
 directory="${videos:-$HOME/Videos}/Recordings"
 mkdir -p "$directory"
@@ -37,10 +44,12 @@ trap ':' INT
   report_status started
 ) &
 watcher=$!
-wf-recorder -g "$geometry" -c libx264 -F 'pad=ceil(iw/2)*2:ceil(ih/2)*2' -x yuv420p -y -f "$file" || :
+wf-recorder --audio="$audio_source" -C aac -g "$geometry" -c libx264 -F 'pad=ceil(iw/2)*2:ceil(ih/2)*2' -x yuv420p -y -f "$file" || :
 kill "$watcher" 2>/dev/null || :
 wait "$watcher" 2>/dev/null || :
-if [[ -s "$file" ]] && ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$file" | grep -q .; then
+if [[ -s "$file" ]] &&
+   streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$file") &&
+   grep -qx video <<<"$streams" && grep -qx audio <<<"$streams"; then
   report_status saved "${file##*/}"
 else
   report_status failed

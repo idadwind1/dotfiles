@@ -74,7 +74,7 @@ if you want to change any hyprland configurations, do it in `~/.config/hypr/cust
 | Shortcut | Action |
 | --- | --- |
 | Super + Shift + S or Print Screen | screenshot |
-| Super + Shift + R | start or stop screen record |
+| Super + Shift + R | start or stop a region recording |
 | Super + Shift + C | pick a color and copy to clipboard |
 
 ### Quickshell and media
