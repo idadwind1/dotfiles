@@ -5,7 +5,7 @@ my dot files
 ![demo](demo.png)
 
 my philosophy here is to have maximized screen space for apps and be as minimalist as possible. so i completely removed
-task bar or any kind of bar, considering the fact that i rarely even use it when i can just use keyboard shortcuts to navigate. i reformed taskbar into something like the apple dynamic island -- status displayed on taskbar now only shows when you ask them to (by clicking shortcuts) and pops up like a notification.
+task bar or any kind of bar, considering the fact that i rarely even use it when i can just use keyboard shortcuts to navigate. i replaced taskbar with something like the apple dynamic island. info youd see in taskbar now only shows when you ask them to (by clicking shortcuts) and pops up like a notification.
 
 ![time pop up](popup.png)
 
@@ -21,11 +21,11 @@ bash ./installer.sh --packages --activate
 run `bash ./installer.sh` to copy files only (skips existing files). use `./installer.sh --dest /tmp/preview` to preview the installed files
 
 ## Customize
-if you wanna change your wallpaper, edit `~/.config/hypr/hyprpaper.conf`. restart hyprpaper to apply. lock screen wallpaper path is in `~/.config/quickshell/Settings.qml` (`wallpaperPath`)
+if you wanna change your wallpaper, edit `~/.config/hypr/hyprpaper.conf`. restart hyprpaper for the changes to take effect. lock screen wallpaper path is in `~/.config/quickshell/Settings.qml` (`wallpaperPath`)
 
 fonts and colors and other quickshell configurations are also in `~/.config/quickshell/Settings.qml`. if you dont want any of the widgets disable them in this file.
 
-i also added this log overlay onto the wallpaper cus i think its fire. if you think this is ass disable it in the config file.
+i also put this log overlay on the wallpaper cus i think its fire. if you think this is ass disable it in the config file.
 
 if you want to change any hyprland configurations, do it in `~/.config/hypr/custom/`
 
@@ -74,7 +74,7 @@ if you want to change any hyprland configurations, do it in `~/.config/hypr/cust
 | Shortcut | Action |
 | --- | --- |
 | Super + Shift + S or Print Screen | screenshot |
-| Super + Shift + R | start screen record |
+| Super + Shift + R | start or stop screen record |
 | Super + Shift + C | pick a color and copy to clipboard |
 
 ### Quickshell and media
