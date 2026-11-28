@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+tool_dir=$(dirname "$0")
+image=
+freeze_pid=
+
+cleanup() {
+    if [ -n "$freeze_pid" ]; then
+        kill "$freeze_pid" 2>/dev/null || :
+        wait "$freeze_pid" 2>/dev/null || :
+    fi
+    if [ -n "$image" ]; then
+        unlink "$image"
+    fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+"$tool_dir/hyprpicker" --render-inactive --no-zoom --disable-preview --quiet &
+freeze_pid=$!
+# Give the frozen layers time to render before slurp opens its selection layer.
+sleep 0.25
+kill -0 "$freeze_pid"
+
+geometry=$("$tool_dir/slurp") || exit 0
+[ -n "$geometry" ] || exit 0
+image=$(mktemp --suffix=.png)
+"$tool_dir/grim" -g "$geometry" "$image"
+wl-copy --type image/png < "$image"

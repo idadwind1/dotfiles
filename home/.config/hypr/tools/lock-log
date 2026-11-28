@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Print a compact, markup-safe journal excerpt for Hyprlock."""
+import subprocess
+from html import escape
+
+result = subprocess.run(
+    ["journalctl", "-b", "-n", "70", "--no-pager", "--quiet", "-o", "short"],
+    stdout=subprocess.PIPE, text=True, errors="replace", check=False,
+)
+for line in result.stdout.splitlines():
+    print(escape("".join(c for c in line if c.isprintable())[:118]))

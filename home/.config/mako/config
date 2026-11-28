@@ -1,0 +1,20 @@
+# Catppuccin Frappe, pink accent
+# Reference: https://github.com/catppuccin/mako
+background-color=#303446
+text-color=#c6d0f5
+border-color=#f4b8e4
+progress-color=over #f4b8e433
+border-size=2
+border-radius=10
+padding=12
+
+# Expire notifications after one second, overriding app timeouts.
+default-timeout=1000
+ignore-timeout=1
+
+[urgency=critical]
+border-color=#e78284
+default-timeout=1000
+
+[mode=do-not-disturb]
+invisible=1

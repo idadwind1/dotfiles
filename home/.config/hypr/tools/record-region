@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+unit=hypr-region-recorder.service
+if [[ ${1:-} != --record ]]; then
+  if systemctl --user is-active --quiet "$unit"; then
+    systemctl --user stop "$unit"
+  else
+    systemd-run --user --quiet --collect --unit="$unit" \
+      --property=KillSignal=SIGINT --property=TimeoutStopSec=15s "$0" --record
+  fi
+  exit
+fi
+
+report_status() {
+  qs ipc call adjustment recording "$1" "${2:-}" >/dev/null 2>&1 || :
+}
+
+export PATH="$PATH:$HOME/.local/bin"
+if ! command -v wf-recorder >/dev/null; then
+  report_status unavailable
+  exit 1
+fi
+selector=$(command -v slurp || printf '%s/slurp' "$(dirname "$0")")
+geometry=$("$selector") || exit 0
+[[ -n $geometry ]] || exit 0
+
+videos=$(xdg-user-dir VIDEOS) || videos="$HOME/Videos"
+directory="${videos:-$HOME/Videos}/Recordings"
+mkdir -p "$directory"
+file=$(mktemp "$directory/Recording-$(date +%F_%H-%M-%S)-XXXXXX.mp4")
+# systemd sends SIGINT to the entire unit. Let the encoder finalize the MP4
+# and keep this shell alive long enough to report the result.
+trap ':' INT
+(
+  until [[ -s "$file" ]]; do sleep 0.1; done
+  report_status started
+) &
+watcher=$!
+wf-recorder -g "$geometry" -c libx264 -F 'pad=ceil(iw/2)*2:ceil(ih/2)*2' -x yuv420p -y -f "$file" || :
+kill "$watcher" 2>/dev/null || :
+wait "$watcher" 2>/dev/null || :
+if [[ -s "$file" ]] && ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$file" | grep -q .; then
+  report_status saved "${file##*/}"
+else
+  report_status failed
+  [[ -s "$file" ]] || unlink "$file"
+  exit 1
+fi

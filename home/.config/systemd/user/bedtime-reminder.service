@@ -1,0 +1,6 @@
+[Unit]
+Description=Show the Quickshell bedtime notification
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send --app-name=Bedtime --icon=weather-clear-night -- "Time to sleep" "It’s midnight. Get some rest."

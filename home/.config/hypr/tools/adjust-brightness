@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+    up) direction=1 ;;
+    down) direction=-1 ;;
+    set) [[ "${2:-}" =~ ^(0|[1-9][0-9]?|100)$ ]] || exit 2 ;;
+    *) exit 2 ;;
+esac
+
+shopt -s nullglob
+backlights=(/sys/class/backlight/*)
+(("${#backlights[@]}" > 0)) || exit 1
+device=${backlights[0]}
+read -r current < "$device/brightness"
+read -r maximum < "$device/max_brightness"
+if [[ "$1" == set ]]; then
+    target=$(( (maximum * $2 + 50) / 100 ))
+else
+    step=$(( (maximum + 19) / 20 ))
+    target=$(( current + direction * step ))
+fi
+if (( target < 0 )); then
+    target=0
+elif (( target > maximum )); then
+    target=$maximum
+fi
+
+busctl --system call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+    org.freedesktop.login1.Session SetBrightness ssu backlight "${device##*/}" "$target"
+
+read -r brightness < "$device/brightness"
+if (( brightness == 0 || current == 0 )); then
+    # Prefer the connector that owns this backlight. Firmware backlights may
+    # lack that link, so use the internal panel only if it is unambiguous.
+    panels=()
+    output=
+    for connector in /sys/class/drm/card*-{eDP,LVDS,DSI}-*; do
+        [[ $(<"$connector/status") == connected ]] || continue
+        name=${connector##*/}
+        panels+=("${name#*-}")
+        if [[ "$connector/${device##*/}" -ef "$device" ]]; then
+            output=${name#*-}
+            break
+        fi
+    done
+    if [[ -z $output && ${#panels[@]} == 1 ]]; then output=${panels[0]}; fi
+    if [[ -n $output ]]; then
+        action=on
+        if (( brightness == 0 )); then action=off; fi
+        hyprctl dispatch "hl.dsp.dpms({ monitor = \"$output\", action = \"$action\" })" >/dev/null
+    fi
+fi
+percentage=$(( (brightness * 100 + maximum / 2) / maximum ))
+"/usr/bin/quickshell" ipc call adjustment brightness "$percentage" 2>/dev/null || :

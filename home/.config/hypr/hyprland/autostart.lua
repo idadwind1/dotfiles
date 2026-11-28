@@ -1,0 +1,7 @@
+hl.on("hyprland.start", function()
+  hl.exec_cmd("hyprpaper")
+  hl.exec_cmd("fcitx5")
+  hl.exec_cmd('PATH="$HOME/.local/bin:$PATH" wl-paste --type text --watch cliphist store')
+  hl.exec_cmd('PATH="$HOME/.local/bin:$PATH" wl-paste --type image --watch cliphist store')
+  hl.exec_cmd("QT_QPA_PLATFORM=wayland /usr/bin/quickshell -n -d")
+end)

@@ -1,0 +1,98 @@
+configuration {
+    show-icons: true;
+    display-drun: "Apps";
+    drun-display-format: "{name}";
+}
+
+* {
+    base:      #303446;
+    mantle:    #292c3c;
+    surface0:  #414559;
+    text:      #c6d0f5;
+    subtext0:  #a5adce;
+    pink:      #f4b8e4;
+    red:       #e78284;
+
+    background-color: transparent;
+    text-color: @text;
+}
+
+window {
+    width: 48%;
+    location: center;
+    padding: 16px;
+    border: 2px;
+    border-color: @pink;
+    border-radius: 16px;
+    background-color: @base;
+}
+
+mainbox {
+    children: [ inputbar, message, listview ];
+    spacing: 12px;
+}
+
+inputbar {
+    children: [ prompt, entry ];
+    spacing: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background-color: @mantle;
+}
+
+prompt {
+    text-color: @pink;
+}
+
+entry {
+    text-color: @text;
+    placeholder: "Search apps";
+    placeholder-color: @subtext0;
+}
+
+listview {
+    lines: 7;
+    columns: 1;
+    fixed-height: true;
+    scrollbar: false;
+    border: 0;
+    padding: 0;
+    spacing: 4px;
+}
+
+element {
+    padding: 8px 12px;
+    spacing: 10px;
+    border-radius: 8px;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color: @text;
+}
+
+element normal.active, element alternate.active {
+    background-color: @surface0;
+    text-color: @pink;
+}
+
+element normal.urgent, element alternate.urgent {
+    background-color: transparent;
+    text-color: @red;
+}
+
+element selected.normal, element selected.active, element selected.urgent {
+    background-color: @pink;
+    text-color: @mantle;
+}
+
+element-icon {
+    size: 22px;
+    background-color: inherit;
+}
+
+element-text {
+    background-color: inherit;
+    text-color: inherit;
+    vertical-align: 0.5;
+}
