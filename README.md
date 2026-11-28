@@ -1,21 +1,92 @@
-# Frappé desktop dotfiles
+# my dot files
 
-An Arch Linux desktop built around Hyprland's Lua configuration, Hyprpaper and Quickshell. Includes the lock screen, wallpaper widgets, notifications, clipboard launcher, recording and screenshot shortcuts, Kitty, Fish, Neovim, btop, fonts and Frappé themes.
+my dot files
+
+![demo](demo.png)
+
+my philosophy here is to have maximized screen space for apps and be as minimalist as possible. so i completely removed
+task bar or any kind of bar, considering the fact that i rarely even use it when i can just use keyboard shortcuts to navigate. i reformed taskbar into something like the apple dynamic island -- status displayed on taskbar now only shows when you ask them to (by clicking shortcuts) and pops up like a notification.
+
+![time pop up](popup.png)
+
+this really gives my adhd ass more space to be more focused on my job
 
 ## Install
 
-On Arch with an up-to-date package database, log in as the new desktop user. From the checkout, run:
-
 ```sh
-./installer.sh --packages --activate
+sudo pacman -Sy # update pacman on arch linux. do what applies on ur distro
+bash ./installer.sh --packages --activate
 ```
 
-Only package installation uses sudo. Activation needs a running user D-Bus and systemd session. Start Hyprland from your login manager or run `start-hyprland` from a TTY. Kitty launches Fish. The config targets Hyprland 0.57's Lua API and Quickshell 0.3.2.
-
-Run `./installer.sh` to copy files only. Existing files and symlinked destination directories are skipped and reported. Try `./installer.sh --dest /tmp/frappe-preview` to inspect a staged install. Installed files are independent copies.
+run `bash ./installer.sh` to copy files only (skips existing files). use `./installer.sh --dest /tmp/preview` to preview the installed files
 
 ## Customize
+if you wanna change your wallpaper, edit `~/.config/hypr/hyprpaper.conf`. restart hyprpaper to apply. lock screen wallpaper path is in `~/.config/quickshell/Settings.qml` (`wallpaperPath`)
 
-Edit `~/.config/quickshell/Settings.qml` for widget switches, fonts, theme and lock wallpaper. The desktop wallpaper is configured in `~/.config/hypr/hyprpaper.conf`. Both start with the included `~/sea.png`. Personal Hyprland modules go in `~/.config/hypr/custom/`, which mirrors the shared modules and ships empty. The audio and Bluetooth widgets use your system's PipeWire and BlueZ services. The update counter uses checkupdates and optionally yay for AUR packages.
+fonts and colors and other quickshell configurations are also in `~/.config/quickshell/Settings.qml`. if you dont want any of the widgets disable them in this file.
 
-Super+L locks, Super+V opens clipboard history, Super+C opens notifications, Super+B shows battery status, and Super+Shift+R starts or stops a region recording.
+i also added this log overlay onto the wallpaper cus i think its fire. if you think this is ass disable it in the config file.
+
+if you want to change any hyprland configurations, do it in `~/.config/hypr/custom/`
+
+## Keybind cheat sheet
+### Launchers and session
+
+| Shortcut | Action |
+| --- | --- |
+| Super + T | open terminal |
+| Super + E | open file explorer |
+| Super + W | open browser |
+| Alt + Space | launch pad (drun menu) |
+| Super + R | run menu |
+| Super + V | clipboard history |
+| Super + L | lock the session |
+
+### Windows and zoom
+
+| Shortcut | Action |
+| --- | --- |
+| Super + Q | close focused window. |
+| Super + *arrow keys* | focus the window in that direction. |
+| Super + Alt + Space | toggle floating |
+| Super + D | toggle maximized mode |
+| Super + F | toggle fullscreen |
+| Super + J | toggle the split direction in the dwindle layout |
+| Super + left-button drag | move a window |
+| Super + right-button drag | resize a window |
+| Super + = or Super + Shift + = | zoom in |
+| Super + − | zoom out |
+
+### Workspaces and scratchpad
+
+| Shortcut | Action |
+| --- | --- |
+| Super + *numbers* | switch workspace |
+| Super + Shift + *numbers* | move focused window to workspace |
+| Super + scroll down / up | go to the next / previous existing workspace |
+| three finger horizontal swipe | switch workspaces on the touchpad |
+| Super + Tab or hold Super | show workspaces |
+| Super + S | show special workspace |
+| Super + Alt + S | send the focused window to special workspace |
+
+### Capture and color
+
+| Shortcut | Action |
+| --- | --- |
+| Super + Shift + S or Print Screen | screenshot |
+| Super + Shift + R | start screen record |
+| Super + Shift + C | pick a color and copy to clipboard |
+
+### Quickshell and media
+
+| Shortcut | Action |
+| --- | --- |
+| Super + C | notification center |
+| Super + Shift + D | toggle do not disturb |
+| Super + B | show battery status |
+| Super + X | show  time and date |
+| Super + Z | show tray icons |
+| Super + M | show  current track in the media popup |
+| Super + N | skip to the next track on the widgets player |
+| Super + Shift + N | go to previous track |
+| Super + Alt + N | play or pause |
