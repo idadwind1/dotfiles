@@ -27,7 +27,7 @@ run `bash ./installer.sh` to copy files only (skips existing files). use `./inst
 ## Customize
 if you wanna change your wallpaper, edit `~/.config/hypr/hyprpaper.conf`. restart hyprpaper for the changes to take effect. lock screen wallpaper path is in `~/.config/quickshell/Settings.qml` (`wallpaperPath`)
 
-fonts and colors and other quickshell configurations are also in `~/.config/quickshell/Settings.qml`. if you dont want any of the widgets disable them in this file.
+fonts and themes and other quickshell configurations are also in `~/.config/quickshell/Settings.qml`. if you dont want any of the widgets disable them in this file. add custom themes in `~/.config/quickshell/shared/Theme.qml`
 
 i also put this log overlay on the wallpaper cus i think its fire. if you think this is ass disable it in the config file.
 
