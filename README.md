@@ -88,6 +88,7 @@ if you want to change any hyprland configurations, do it in `~/.config/hypr/cust
 | Super + C | notification center |
 | Super + Shift + D | toggle do not disturb |
 | Super + B | show battery status |
+| Super + K | toggle desktop widgets |
 | Super + X | show  time and date |
 | Super + Z | show tray icons |
 | Super + M | show  current track in the media popup |

@@ -23,7 +23,6 @@ ShellRoot {
     readonly property var mediaPlayers: Mpris.players
     readonly property var currentMedia: mediaPlayers.values.find(player =>
         player.isPlaying && player.trackTitle.length > 0)
-        ?? mediaPlayers.values.find(player => player.trackTitle.length > 0)
         ?? null
     signal clearFields()
     settings.watchFiles: false

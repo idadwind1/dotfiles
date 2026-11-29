@@ -16,6 +16,7 @@ hl.bind("alt + space", hl.dsp.exec_cmd(programs.drun_menu))
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 -- Media shortcuts control the same player shown in the widget.
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("/usr/bin/quickshell ipc call desktop toggleWidgets"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("/usr/bin/quickshell ipc call songPopup preview"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("/usr/bin/quickshell ipc call songPopup next"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("/usr/bin/quickshell ipc call songPopup previous"))
