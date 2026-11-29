@@ -19,6 +19,7 @@ ShellRoot {
     property real desktopFade: 0
     property bool unlocking: false
     property bool checkingPassword: false
+    property bool capsLockOn: false
     readonly property bool animateClock: userSettings.desktop.clock.enabled
     readonly property var mediaPlayers: Mpris.players
     readonly property var currentMedia: mediaPlayers.values.find(player =>
@@ -44,6 +45,29 @@ ShellRoot {
             }
         }
     }
+    Timer {
+        interval: 350
+        repeat: true
+        triggeredOnStart: true
+        running: lock.secure && !root.unlocking
+        onTriggered: keyboardState.running = true
+    }
+
+    Process {
+        id: keyboardState
+        command: ["hyprctl", "-j", "devices"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const keyboards = JSON.parse(text).keyboards
+                    root.capsLockOn = keyboards.some(keyboard => keyboard.capsLock === true)
+                } catch (error) {
+                    root.capsLockOn = false
+                }
+            }
+        }
+    }
+
     Timer {
         id: prepareTransition
         interval: 100
@@ -211,7 +235,7 @@ ShellRoot {
             Column {
                 id: unlockControls
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 32
+                anchors.bottomMargin: Math.max(0, 32 - spacing - capsLockWarning.implicitHeight)
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: Math.max(0, (root.clockProgress - 0.6) / 0.4)
                 spacing: 8
@@ -345,6 +369,19 @@ ShellRoot {
                             }
                         }
                     }
+                }
+
+                Text {
+                    id: capsLockWarning
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Caps Lock is on"
+                    opacity: passwordPill.opacity * capsLockOpacity
+                    property real capsLockOpacity: root.capsLockOn ? 1 : 0
+                    Behavior on capsLockOpacity {
+                        NumberAnimation { duration: 180; easing.type: Easing.InOutQuad }
+                    }
+                    color: theme.accent
+                    font.family: theme.sansFont
                 }
 
             }
