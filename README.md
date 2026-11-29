@@ -11,7 +11,7 @@ task bar or any kind of bar, considering the fact that i rarely even use it when
 
 ![time pop up](popup.png)
 
-this really gives my adhd ass more space to be more focused on my job
+more screen space helps my adhd a lot
 
 font i used: [Jua](https://fonts.google.com/specimen/Jua)
 
