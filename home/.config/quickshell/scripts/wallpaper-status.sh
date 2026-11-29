@@ -3,7 +3,7 @@ export LC_ALL=C
 
 read -r uptime_seconds _ </proc/uptime
 uptime_minutes=$((${uptime_seconds%.*} / 60))
-printf '%s, up %dd %02dh %02dm\n' "$(uname -n)" \
+printf '%s@%s, up %dd %02dh %02dm\n' "$(whoami)" "$(uname -n)" \
   "$((uptime_minutes / 1440))" "$((uptime_minutes / 60 % 24))" "$((uptime_minutes % 60))"
 printf 'Kernel: %s %s\n' "$(uname -s)" "$(uname -r)"
 
