@@ -4,6 +4,8 @@ my dot files
 
 ![demo](demo.png)
 
+![demo suzume](demo_suzume.png)
+
 my philosophy here is to have maximized screen space for apps and be as minimalist as possible. so i completely removed
 task bar or any kind of bar, considering the fact that i rarely even use it when i can just use keyboard shortcuts to navigate. i replaced taskbar with something like the apple dynamic island. info youd see in taskbar now only shows when you ask them to (by clicking shortcuts) and pops up like a notification.
 
