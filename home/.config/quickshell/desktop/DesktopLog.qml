@@ -41,7 +41,7 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
+        anchors.bottom: parent.bottom
         text: overlay.lines.slice(-Math.ceil(parent.height / 11)).join("\n")
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
