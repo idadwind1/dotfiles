@@ -28,7 +28,17 @@ PanelWindow {
     signal levelRequested(int percent)
     readonly property bool hovered: hover.hovered || (mode === "notification" && toast.editing) || (mode === "tray" && popupTray.menuOpen)
 
-    function present(nextMode, timeout = nextMode === "media" ? 4000 : 2000) {
+    property var previewEdge: null
+    Timer {
+        // Allow pointer focus to transfer between the edge and the popup surface.
+        interval: 32
+        running: island.visible && island.previewEdge !== null
+            && !island.previewEdge.hovered && !island.hovered && !island.holdOpen
+        onTriggered: island.visible = false
+    }
+
+    function present(nextMode, timeout = nextMode === "media" ? 4000 : 2000, edge = null) {
+        previewEdge = edge;
         const entering = !visible;
         dismiss.stop();
         dismissDelay = timeout;
@@ -36,7 +46,7 @@ PanelWindow {
         visible = true;
         if (entering) enter.restart();
         dismiss.stop();
-        if (switchTimeout || (!hovered && !holdOpen)) dismiss.restart();
+        if (!previewEdge && (switchTimeout || (!hovered && !holdOpen))) dismiss.restart();
     }
     IpcHandler {
         target: "workspacePopup"
@@ -89,13 +99,13 @@ PanelWindow {
         if (mode === "media") visible = false;
     }
     onHoveredChanged: {
-        if (switchTimeout) return;
+        if (previewEdge || switchTimeout) return;
         dismiss.stop();
         if (visible && !hovered && !holdOpen) dismiss.restart();
     }
 
     anchors.top: true
-    margins.top: 8
+    margins.top: previewEdge ? 0 : 8
     readonly property int targetWidth: mode === "workspaces" ? Math.min(688, (screen?.width ?? 1280) - 32)
         : mode === "notification" ? Math.min(370, (screen?.width ?? 800) - 32)
         : mode === "tray" ? popupTray.width
@@ -125,6 +135,7 @@ PanelWindow {
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     onVisibleChanged: {
         if (!visible) {
+            previewEdge = null;
             toast.releaseFocus();
             surfaceWidth = 0;
             surfaceHeight = 0;

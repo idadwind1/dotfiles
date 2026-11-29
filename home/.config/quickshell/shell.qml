@@ -1,6 +1,9 @@
 //@ pragma IconTheme Adwaita
 //@ pragma UseQApplication
 //@ pragma RespectSystemStyle
+import QtQuick
+import Quickshell.Wayland
+import "shared"
 import "desktop"
 import "notifications"
 import "popup"
@@ -9,6 +12,42 @@ import Quickshell
 
 Scope {
     Desktop { id: desktop }
+
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            required property var modelData
+            screen: modelData
+            anchors { top: true; left: true; right: true }
+            implicitHeight: 12
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "media-corner"
+            mask: Region {
+                Region { item: edge }
+                Region { item: corner }
+            }
+            Item {
+                id: edge
+                anchors { top: parent.top; left: parent.left; right: corner.left }
+                height: 1
+                HoverHandler { id: edgeHover }
+                Timer {
+                    interval: 500
+                    running: edgeHover.hovered
+                    onTriggered: island.present("workspaces", 0, edgeHover)
+                }
+            }
+            MediaCorner {
+                id: corner
+                anchors { top: parent.top; right: parent.right }
+                width: 12
+                height: 12
+                player: desktop.player
+            }
+        }
+    }
 
     AdjustmentController {
         id: adjustments
