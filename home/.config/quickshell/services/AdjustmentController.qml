@@ -77,7 +77,7 @@ Scope {
         target: "adjustment"
         function clock(): void {
             const now = new Date();
-            popup.clockLabel = Qt.formatTime(now, "HH:mm") + " " + Qt.formatDate(now, "ddd, MMM d, yyyy");
+            popup.clockLabel = popup.settings.displayDigits(Qt.formatTime(now, "HH:mm") + " " + Qt.formatDate(now, "ddd, MMM d, yyyy"));
             popup.reveal("clock");
         }
         function recording(status: string, filename: string): void {

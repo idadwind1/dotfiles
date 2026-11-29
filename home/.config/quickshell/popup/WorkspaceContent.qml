@@ -1,3 +1,4 @@
+import ".." as Config
 import "../shared"
 import QtQuick
 import Quickshell
@@ -5,6 +6,7 @@ import Quickshell.Hyprland
 
 Item {
     id: overview
+    readonly property Config.Settings settings: Config.Settings {}
     signal workspaceChanged()
     property bool ready: false
     property int currentWorkspace: 1
@@ -59,7 +61,7 @@ Item {
                     anchors.top: parent.top
                     anchors.topMargin: 3
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: desktop.workspaceId
+                    text: overview.settings.displayDigits(desktop.workspaceId)
                     color: desktop.active ? theme.accent : theme.mutedFill
                     font.family: theme.monoFont
                     font.pixelSize: 12

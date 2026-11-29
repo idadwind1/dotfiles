@@ -1,9 +1,11 @@
+import ".." as Config
 import "../shared"
 import QtQuick
 import Quickshell
 
 Rectangle {
     id: clockPanel
+    readonly property Config.Settings settings: Config.Settings {}
     required property bool showTimeZones
     property bool expandOnHover: true
     property real lockProgress: 0
@@ -33,7 +35,7 @@ Rectangle {
         Text {
             id: clockTime
             x: (timeBlock.width - width) / 2 * clockPanel.lockProgress
-            text: Qt.formatTime(clock.date, clockHover.hovered ? "HH:mm:ss" : "HH:mm")
+            text: clockPanel.settings.displayDigits(Qt.formatTime(clock.date, clockHover.hovered ? "HH:mm:ss" : "HH:mm"))
             color: theme.accent
             font.family: theme.sansFont
             font.pixelSize: 60
@@ -43,7 +45,7 @@ Rectangle {
         Text {
             id: clockDate
             x: (timeBlock.width - width) / 2 * clockPanel.lockProgress
-            text: Qt.formatDate(clock.date, clockHover.hovered ? "dddd, MMMM d, yyyy" : "ddd, MMM d")
+            text: clockPanel.settings.displayDigits(Qt.formatDate(clock.date, clockHover.hovered ? "dddd, MMMM d, yyyy" : "ddd, MMM d"))
             color: theme.text
             font.family: theme.sansFont
             font.pixelSize: 20

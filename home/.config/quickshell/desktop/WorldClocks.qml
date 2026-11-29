@@ -1,3 +1,4 @@
+import ".." as Config
 import "../shared"
 import QtQuick
 import QtQuick.Layouts
@@ -6,6 +7,7 @@ import Quickshell.Io
 
 Column {
     id: worldClocks
+    readonly property Config.Settings settings: Config.Settings {}
     required property date date
     property bool expanded: false
     property var zones: []
@@ -51,8 +53,8 @@ Column {
                 readonly property var zone: worldClocks.zones[Math.floor(index / 3)]
                 readonly property int column: index % 3
                 text: column === 0 ? (worldClocks.expanded ? zone.name : zone.abbreviation)
-                    : column === 1 ? worldClocks.timeAt(zone.offset)
-                    : "(" + zone.difference + ")"
+                    : column === 1 ? worldClocks.settings.displayDigits(worldClocks.timeAt(zone.offset))
+                    : "(" + worldClocks.settings.displayDigits(zone.difference) + ")"
                 Layout.fillWidth: column === 0
                 Layout.alignment: column === 2 ? Qt.AlignRight : Qt.AlignLeft
                 color: theme.mutedFill

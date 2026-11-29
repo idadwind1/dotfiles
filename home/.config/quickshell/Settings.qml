@@ -2,6 +2,14 @@ import QtQuick
 import Quickshell
 
 QtObject {
+    // Use Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩) for clocks and workspace labels.
+    readonly property bool arabicIndicDigits: false
+
+    function displayDigits(value: var): string {
+        const text = String(value);
+        return arabicIndicDigits ? text.replace(/[0-9]/g, digit => "٠١٢٣٤٥٦٧٨٩"[Number(digit)]) : text;
+    }
+
     // Wallpaper used by the lock screen and its transition.
     readonly property string wallpaperPath: Quickshell.env("HOME") + "/sea.png"
 
