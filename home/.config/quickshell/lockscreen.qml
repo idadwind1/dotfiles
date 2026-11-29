@@ -166,23 +166,47 @@ ShellRoot {
                 font.pixelSize: 18
             }
 
-            Text {
+            Row {
+                id: mediaLine
                 anchors.top: lockClock.bottom
                 anchors.topMargin: 6
                 anchors.horizontalCenter: lockClock.horizontalCenter
-                width: Math.min(implicitWidth, Math.max(0, parent.width - 48))
+                spacing: 6
                 opacity: lock.secure && !root.unlocking && root.currentMedia !== null ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
                 }
-                text: root.currentMedia
-                    ? ("Now playing: " + [root.currentMedia.trackTitle, root.currentMedia.trackArtist].filter(Boolean).join(" by "))
-                    : ""
-                elide: Text.ElideRight
-                horizontalAlignment: Text.AlignHCenter
-                color: theme.mutedText
-                font.family: theme.sansFont
-                font.pixelSize: 14
+
+                Image {
+                    id: playIcon
+                    width: 14
+                    height: width
+                    anchors.verticalCenter: trackLabel.verticalCenter
+                    source: {
+                        const svg = playIconFile.text()
+                        if (!svg) return ""
+                        const tinted = svg.replace(/\sfill="#[0-9a-f]+"/gi, "")
+                            .replace("<svg ", '<svg fill="' + theme.mutedText + '" ')
+                        return "data:image/svg+xml," + encodeURIComponent(tinted)
+                    }
+                    FileView {
+                        id: playIconFile
+                        path: "/usr/share/icons/Adwaita/symbolic/actions/media-playback-start-symbolic.svg"
+                    }
+                }
+
+                Text {
+                    id: trackLabel
+                    width: Math.min(implicitWidth, Math.max(0, mediaLine.parent.width - 48 - playIcon.width - mediaLine.spacing))
+                    text: root.currentMedia
+                        ? [root.currentMedia.trackTitle, root.currentMedia.trackArtist].filter(Boolean).join(" · ")
+                        : ""
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: theme.mutedText
+                    font.family: theme.sansFont
+                    font.pixelSize: 14
+                }
             }
 
             Column {
