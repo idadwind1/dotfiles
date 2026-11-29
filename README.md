@@ -11,6 +11,8 @@ task bar or any kind of bar, considering the fact that i rarely even use it when
 
 this really gives my adhd ass more space to be more focused on my job
 
+font i used: [Jua](https://fonts.google.com/specimen/Jua)
+
 ## Install
 
 ```sh
