@@ -3,6 +3,7 @@
 import glob
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import time
 
@@ -26,6 +27,9 @@ mem = {line.split(':')[0]: int(line.split()[1]) for line in Path('/proc/meminfo'
 used = mem['MemTotal'] - mem['MemAvailable']
 rows = [{ 'label': 'RAM', 'value': used / mem['MemTotal'],
           'detail': f"{used / 1048576:.1f} / {mem['MemTotal'] / 1048576:.1f} GiB" }]
+disk = shutil.disk_usage('/')
+rows.append({'label': 'Disk', 'value': disk.used / disk.total,
+             'detail': f'{disk.used / 2**30:.1f} / {disk.total / 2**30:.1f} GiB'})
 for filename in sorted(glob.glob('/sys/class/drm/card*/device/gpu_busy_percent')):
     try:
         usage = int(Path(filename).read_text())
