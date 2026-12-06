@@ -18,7 +18,7 @@ font i used: [Jua](https://fonts.google.com/specimen/Jua)
 ## Install
 
 ```sh
-sudo pacman -Sy # update pacman on arch linux. do what applies on ur distro
+sudo pacman -Syu # update pacman on arch linux. do what applies on ur distro
 bash ./installer.sh --packages --activate
 ```
 

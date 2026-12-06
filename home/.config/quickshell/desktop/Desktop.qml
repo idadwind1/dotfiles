@@ -29,6 +29,7 @@ DesktopLayerWindow {
         WidgetRegion { widget: clockPanel }
         WidgetRegion { widget: todo }
         WidgetRegion { widget: tray }
+        WidgetRegion { widget: statusPanel }
     }
     WlrLayershell.keyboardFocus: desktop.widgetsShown && todo.visible && todo.expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     WlrLayershell.namespace: "wallpaper-overlay"

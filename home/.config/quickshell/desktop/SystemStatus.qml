@@ -9,6 +9,16 @@ Rectangle {
     required property real contentTopMargin
     property var statusLines: []
     property string updateCount: "loading..."
+    property bool refreshOnTap: true
+
+    TapHandler {
+        id: statusTap
+        enabled: statusPanel.refreshOnTap
+        onTapped: {
+            updateCheckTimer.restart()
+            statusTimer.restart()
+        }
+    }
 
     Process {
         id: updateCheck
@@ -19,6 +29,7 @@ Rectangle {
     }
 
     Timer {
+        id: updateCheckTimer
         interval: 3600000
         running: statusPanel.monitoring
         repeat: true
@@ -43,6 +54,7 @@ Rectangle {
     }
 
     Timer {
+        id: statusTimer
         interval: 2000
         running: statusPanel.monitoring
         repeat: true
