@@ -13,6 +13,7 @@ PanelWindow {
     signal notificationDismissRequested(var message)
     signal notificationReplyRequested(var message, string reply)
     property bool manualMedia: false
+    readonly property bool keyboardPopup: mode === "tray" || (mode === "media" && manualMedia)
     property int dismissDelay: 2000
     property bool winDown: false
     readonly property bool switchTimeout: mode === "workspaces" && dismissDelay === 500
@@ -33,20 +34,22 @@ PanelWindow {
         // Allow pointer focus to transfer between the edge and the popup surface.
         interval: 32
         running: island.visible && island.previewEdge !== null
-            && !island.previewEdge.hovered && !island.hovered && !island.holdOpen
+            && !island.previewEdge.hovered && !island.hovered && !island.navigating && !island.holdOpen
         onTriggered: island.visible = false
     }
 
     function present(nextMode, timeout = nextMode === "media" ? 4000 : 2000, edge = null) {
         previewEdge = edge;
         const entering = !visible;
+        const focusOnOpen = entering || mode !== nextMode || !keyboardPopup;
         dismiss.stop();
         dismissDelay = timeout;
         mode = nextMode;
         visible = true;
+        if (keyboardPopup && focusOnOpen) card.forceActiveFocus();
         if (entering) enter.restart();
         dismiss.stop();
-        if (!previewEdge && (switchTimeout || (!hovered && !holdOpen))) dismiss.restart();
+        if (!previewEdge && (switchTimeout || (!hovered && !navigating && !holdOpen))) dismiss.restart();
     }
     IpcHandler {
         target: "workspacePopup"
@@ -93,15 +96,24 @@ PanelWindow {
     function revealMedia(manual) {
         if (!player) return;
         manualMedia = manual || (visible && mode === "media" && manualMedia);
+        if (manual) media.keyboardExpanded = false;
         present("media", manual ? 4000 : 1000);
+        if (manual) card.forceActiveFocus();
     }
     function clearMedia() {
         if (mode === "media") visible = false;
     }
+    readonly property bool navigating: {
+        if (!keyboardPopup) return false;
+        for (let item = card.Window.activeFocusItem; item; item = item.parent)
+            if (item === media || item === popupTray) return true;
+        return false;
+    }
+    onNavigatingChanged: if (navigating) dismiss.stop();
     onHoveredChanged: {
         if (previewEdge || switchTimeout) return;
         dismiss.stop();
-        if (visible && !hovered && !holdOpen) dismiss.restart();
+        if (visible && !hovered && !navigating && !holdOpen) dismiss.restart();
     }
 
     anchors.top: true
@@ -131,7 +143,7 @@ PanelWindow {
     visible: false
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: toast.controlsVisible && toast.canReply
+    WlrLayershell.keyboardFocus: keyboardPopup ? WlrKeyboardFocus.Exclusive : toast.controlsVisible && toast.canReply
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     onVisibleChanged: {
         if (!visible) {
@@ -154,13 +166,17 @@ PanelWindow {
         id: dismiss
         interval: island.dismissDelay
         onTriggered: {
-            if (island.switchTimeout ? !island.winDown : !island.hovered && !island.holdOpen)
+            if (island.switchTimeout ? !island.winDown : !island.hovered && !island.navigating && !island.holdOpen)
                 island.visible = false;
         }
     }
 
     Rectangle {
         id: card
+        Keys.onEscapePressed: island.visible = false
+        Keys.onPressed: event => {
+            if (island.keyboardPopup && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) dismiss.stop();
+        }
         anchors.horizontalCenter: parent.horizontalCenter
         width: island.targetWidth
         height: island.targetHeight
@@ -187,6 +203,7 @@ PanelWindow {
 
         TrayIcons {
             id: popupTray
+            keyboardNavigation: island.keyboardPopup
             panelWindow: island
             visible: island.mode === "tray" && hasItems
             color: "transparent"
@@ -208,6 +225,7 @@ PanelWindow {
             id: media
             anchors.fill: parent
             visible: island.mode === "media"
+            keyboardNavigation: island.keyboardPopup
             cardOpacity: 0
             showProgress: island.manualMedia || island.hovered
         }

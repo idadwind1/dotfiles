@@ -31,6 +31,9 @@ Item {
     }
 
     readonly property bool hovered: hover.hovered
+    property bool keyboardNavigation: false
+    property bool keyboardExpanded: false
+    readonly property bool expanded: hovered || (keyboardNavigation && keyboardExpanded)
     property bool animateExpansion: false
     property bool showProgress: true
     property real cardOpacity: 0.78
@@ -85,13 +88,13 @@ Item {
             }
             Item {
                 width: parent.width
-                height: hover.hovered ? 188 : 0
+                height: nowPlaying.expanded ? 188 : 0
                 visible: height > 0
                 clip: true
                 WidgetExpansion on height {
                     enabled: nowPlaying.animateExpansion && settings.expansionDuration > 0
                 }
-                opacity: hover.hovered ? 1 : 0
+                opacity: nowPlaying.expanded ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
                 }
@@ -129,14 +132,32 @@ Item {
             Item {
                 width: parent.width
                 visible: nowPlaying.showProgress
-                height: hover.hovered ? 16 : 4
+                id: progressBar
+                height: nowPlaying.expanded || activeFocus ? 16 : 4
+                activeFocusOnTab: nowPlaying.keyboardNavigation
+                Keys.onLeftPressed: if (seek.enabled) nowPlaying.player.position = Math.max(0, nowPlaying.elapsed - 5)
+                Keys.onRightPressed: if (seek.enabled) nowPlaying.player.position = Math.min(nowPlaying.duration, nowPlaying.elapsed + 5)
+                Keys.onTabPressed: event => {
+                    if (nowPlaying.keyboardExpanded) {
+                        event.accepted = false;
+                        return;
+                    }
+                    nowPlaying.keyboardExpanded = true;
+                    for (let i = 0; i < playbackButtons.count; ++i) {
+                        const button = playbackButtons.itemAt(i);
+                        if (button && button.available) {
+                            button.forceActiveFocus(Qt.TabFocusReason);
+                            break;
+                        }
+                    }
+                }
 
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: 4
                     radius: 2
-                    color: theme.track
+                    color: progressBar.activeFocus ? theme.text : theme.track
                     Rectangle {
                         width: parent.width * nowPlaying.progress
                         height: parent.height
@@ -146,7 +167,8 @@ Item {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    enabled: hover.hovered && (nowPlaying.player?.canSeek ?? false)
+                    id: seek
+                    enabled: (hover.hovered || nowPlaying.keyboardNavigation) && (nowPlaying.player?.canSeek ?? false)
                         && (nowPlaying.player?.positionSupported ?? false) && nowPlaying.duration > 0
                     cursorShape: Qt.PointingHandCursor
                     onClicked: mouse => {
@@ -180,10 +202,11 @@ Item {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: hover.hovered
+                visible: nowPlaying.expanded
                 spacing: 12
 
                 Repeater {
+                    id: playbackButtons
                     model: ["previous", "togglePlaying", "next"]
                     Rectangle {
                         id: control
@@ -195,6 +218,12 @@ Item {
                         width: 36
                         height: 32
                         radius: 10
+                        activeFocusOnTab: nowPlaying.keyboardNavigation && available
+                        Keys.onReturnPressed: nowPlaying.player[modelData]()
+                        Keys.onEnterPressed: nowPlaying.player[modelData]()
+                        Keys.onSpacePressed: nowPlaying.player[modelData]()
+                        border.width: activeFocus ? 1 : 0
+                        border.color: theme.accent
                         color: buttonMouse.containsMouse && available ? theme.track : "transparent"
                         opacity: available ? 1 : 0.35
                         Text {

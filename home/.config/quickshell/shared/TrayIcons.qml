@@ -8,6 +8,7 @@ Rectangle {
     required property var panelWindow
     readonly property bool hasItems: icons.count > 0
     readonly property bool menuOpen: trayMenu.visible
+    property bool keyboardNavigation: false
     property int maxWidth: 320
 
     visible: hasItems
@@ -42,6 +43,29 @@ Rectangle {
                 radius: 8
                 color: pointer.containsMouse ? theme.track : "transparent"
 
+                activeFocusOnTab: tray.keyboardNavigation
+                border.width: activeFocus ? 1 : 0
+                border.color: theme.accent
+                Keys.onReturnPressed: activate(Qt.LeftButton)
+                Keys.onEnterPressed: activate(Qt.LeftButton)
+                Keys.onSpacePressed: activate(Qt.LeftButton)
+                Keys.onMenuPressed: activate(Qt.RightButton)
+                function activate(mouseButton) {
+                    const item = button.modelData;
+                    if (mouseButton === Qt.RightButton || (mouseButton === Qt.LeftButton && item.onlyMenu)) {
+                        if (item.hasMenu) {
+                            trayMenu.anchor.item = button;
+                            trayMenu.anchor.rect.y = button.height;
+                            trayMenu.menu = item.menu;
+                            trayMenu.open();
+                        }
+                    } else if (mouseButton === Qt.MiddleButton) {
+                        item.secondaryActivate();
+                    } else {
+                        item.activate();
+                    }
+                }
+
                 Image {
                     anchors.centerIn: parent
                     width: 22
@@ -65,19 +89,7 @@ Rectangle {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: mouse => {
-                        const item = button.modelData;
-                        if (mouse.button === Qt.RightButton || (mouse.button === Qt.LeftButton && item.onlyMenu)) {
-                            if (item.hasMenu) {
-                                trayMenu.anchor.item = button;
-                                trayMenu.anchor.rect.y = button.height;
-                                trayMenu.menu = item.menu;
-                                trayMenu.open();
-                            }
-                        } else if (mouse.button === Qt.MiddleButton) {
-                            item.secondaryActivate();
-                        } else {
-                            item.activate();
-                        }
+                        button.activate(mouse.button);
                     }
                     onWheel: wheel => {
                         const horizontal = Math.abs(wheel.angleDelta.x) > Math.abs(wheel.angleDelta.y);

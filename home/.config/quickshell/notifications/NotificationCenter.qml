@@ -55,7 +55,7 @@ PanelWindow {
     color: "#88000000"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "notification-center"
 
     Theme { id: theme }
@@ -79,7 +79,7 @@ PanelWindow {
         id: appExit
         interval: 180
         onTriggered: {
-            if (!appHover.hovered && !cardHover.hovered) {
+            if (!appList.activeFocus && !contactList.activeFocus && !messageList.activeFocus && !appHover.hovered && !cardHover.hovered) {
                 center.selectedApp = "";
                 center.selectedContact = "";
             }
@@ -89,7 +89,7 @@ PanelWindow {
         id: contactExit
         interval: 180
         onTriggered: {
-            if (!messageHover.hovered) center.selectedContact = "";
+            if (!contactList.activeFocus && !messageList.activeFocus && !messageHover.hovered) center.selectedContact = "";
         }
     }
 
@@ -104,6 +104,12 @@ PanelWindow {
 
     ListView {
         id: appList
+        activeFocusOnTab: visible && count > 0
+        keyNavigationEnabled: activeFocus
+        Keys.onEscapePressed: center.visible = false
+        Keys.onDeletePressed: if (currentItem) center.dismissAppRequested(currentItem.modelData.appKey)
+        onActiveFocusChanged: if (activeFocus && currentItem) currentItem.select()
+        onCurrentItemChanged: if (activeFocus && currentItem) currentItem.select()
         HoverHandler { id: appHover; onHoveredChanged: { if (!hovered) appExit.restart(); } }
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(12, Math.round(parent.height / 2 - 112))
@@ -114,6 +120,8 @@ PanelWindow {
         model: center.apps
         delegate: Rectangle {
             id: appRow
+            border.width: appList.activeFocus && ListView.isCurrentItem ? 1 : 0
+            border.color: theme.accent
             required property var modelData
             width: 52
             height: 62
@@ -208,6 +216,12 @@ PanelWindow {
 
             ListView {
                 id: contactList
+                activeFocusOnTab: visible && count > 0
+                keyNavigationEnabled: activeFocus
+                Keys.onEscapePressed: center.visible = false
+                Keys.onDeletePressed: if (currentItem) center.dismissContactRequested(center.selectedApp, currentItem.modelData.name)
+                onActiveFocusChanged: if (activeFocus && currentItem) center.selectedContact = currentItem.modelData.name
+                onCurrentItemChanged: if (activeFocus && currentItem) center.selectedContact = currentItem.modelData.name
                 visible: center.selectedApp !== ""
                 width: 160
                 height: parent.height
@@ -215,6 +229,8 @@ PanelWindow {
                 model: center.contacts
                 delegate: Rectangle {
                     id: contactRow
+                    border.width: contactList.activeFocus && ListView.isCurrentItem ? 1 : 0
+                    border.color: theme.accent
                     required property var modelData
                     width: contactList.width
                     height: 38
@@ -271,6 +287,12 @@ PanelWindow {
 
             ListView {
                 id: messageList
+                activeFocusOnTab: visible && count > 0
+                keyNavigationEnabled: activeFocus
+                Keys.onEscapePressed: center.visible = false
+                Keys.onDeletePressed: if (currentItem) center.dismissRequested(currentItem.modelData)
+                Keys.onReturnPressed: if (currentItem) center.openRequested(currentItem.modelData)
+                Keys.onEnterPressed: if (currentItem) center.openRequested(currentItem.modelData)
                 HoverHandler {
                     id: messageHover
                     onHoveredChanged: {
@@ -293,6 +315,8 @@ PanelWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: 6
+                        border.width: messageList.activeFocus && messageRow.ListView.isCurrentItem ? 1 : 0
+                        border.color: theme.accent
                         color: messagePointer.containsMouse ? theme.track : "transparent"
                     }
                     MouseArea {
