@@ -136,7 +136,7 @@ Scope {
         }
         onLowBattery: percentage => {
             popup.batteryIcon = popup.batteryIconName(percentage, "discharging");
-            popup.batteryLabel = popup.settings.batteryWarnings[lidBattery.lastWarning].replaceAll("{percent}", percentage);
+            popup.batteryLabel = popup.settings.batteryWarnings[lidBattery.lastWarning].split("{percent}").join(percentage);
             popup.reveal("battery");
         }
         onReported: (percentage, state) => {
