@@ -8,6 +8,9 @@ Rectangle {
     readonly property Config.Settings settings: Config.Settings {}
     required property bool showTimeZones
     property bool expandOnHover: true
+    property string alternateSubtext: ""
+    property bool subtextInteractive: false
+    signal subtextTapped()
     property real lockProgress: 0
 
     readonly property real textWidth: Math.max(clockTime.implicitWidth, clockDate.implicitWidth)
@@ -45,10 +48,14 @@ Rectangle {
         Text {
             id: clockDate
             x: (timeBlock.width - width) / 2 * clockPanel.lockProgress
-            text: clockPanel.settings.displayDigits(Qt.formatDate(clock.date, clockHover.hovered ? "dddd, MMMM d, yyyy" : "ddd, MMM d"))
+            text: clockPanel.settings.displayDigits(clockPanel.alternateSubtext || Qt.formatDate(clock.date, clockHover.hovered ? "dddd, MMMM d, yyyy" : "ddd, MMM d"))
             color: theme.text
             font.family: theme.sansFont
             font.pixelSize: 20
+            TapHandler {
+                enabled: clockPanel.subtextInteractive
+                onTapped: clockPanel.subtextTapped()
+            }
         }
 
         Item {

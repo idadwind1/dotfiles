@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Mpris
+import Quickshell.Services.UPower
 import Quickshell.Services.Pam
 import "." as UserConfig
 import "desktop"
@@ -19,6 +20,12 @@ ShellRoot {
     property real desktopFade: 0
     property bool unlocking: false
     property bool checkingPassword: false
+    property bool batteryPinned: false
+    property bool winHeld: false
+    readonly property var battery: UPower.displayDevice
+    readonly property string batteryStats: battery && battery.isPresent
+        ? (battery.state === UPowerDeviceState.Charging ? "[+] " : "") + Math.round(battery.percentage * 100) + "%"
+        : "Battery unavailable"
     property bool capsLockOn: false
     readonly property bool animateClock: userSettings.desktop.clock.enabled
     readonly property var mediaPlayers: Mpris.players
@@ -176,7 +183,13 @@ ShellRoot {
         WlSessionLockSurface {
             color: theme.background
             LockWallpaper { anchors.fill: parent }
-            MovingClock { id: lockClock }
+            MovingClock {
+                id: lockClock
+                Window.onActiveChanged: if (!Window.active) root.winHeld = false
+                alternateSubtext: root.winHeld !== root.batteryPinned ? root.batteryStats : ""
+                subtextInteractive: true
+                onSubtextTapped: root.batteryPinned = !root.batteryPinned
+            }
 
             Text {
                 anchors.bottom: lockClock.top
@@ -241,6 +254,14 @@ ShellRoot {
                 spacing: 8
 
                 property bool waitingForPrompt: false
+
+                function handleWin(event, pressed) {
+                    if (event.key !== Qt.Key_Meta && event.key !== Qt.Key_Super_L && event.key !== Qt.Key_Super_R) return
+                    if (!event.isAutoRepeat) root.winHeld = pressed
+                    event.accepted = true
+                }
+                Keys.onPressed: event => handleWin(event, true)
+                Keys.onReleased: event => handleWin(event, false)
 
                 Keys.onEscapePressed: {
                     if (root.checkingPassword) return
