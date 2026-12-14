@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-PanelWindow {
+DimmedOverlayWindow {
     id: center
     required property var messages
     property bool dnd: false
@@ -51,10 +51,6 @@ PanelWindow {
             backdrop.forceActiveFocus();
         }
     }
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "#88000000"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "notification-center"
 

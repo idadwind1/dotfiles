@@ -11,6 +11,7 @@ import "services"
 import Quickshell
 
 Scope {
+    PowerMenu {}
     Desktop { id: desktop }
 
     Variants {

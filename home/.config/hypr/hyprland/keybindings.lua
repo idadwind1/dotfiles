@@ -1,4 +1,5 @@
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
+hl.bind("CTRL + ALT + Delete", hl.dsp.exec_cmd("/usr/bin/quickshell ipc call powerMenu toggle"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd('qs -n -p "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/lockscreen.qml"'))
 
 local programs = require("hyprland.programs")

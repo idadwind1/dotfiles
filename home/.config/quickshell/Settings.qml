@@ -29,6 +29,15 @@ QtObject {
         2: "LOW BATTERY!!! PLUG ME IN!!"
     })
 
+    // Each command is an executable followed by its arguments.
+    readonly property var powerActions: [
+        { label: "Shutdown", icon: "system-shutdown-symbolic", command: ["systemctl", "poweroff"] },
+        { label: "Reboot", icon: "system-reboot-symbolic", command: ["systemctl", "reboot"] },
+        { label: "Suspend", icon: "weather-clear-night-symbolic", command: ["systemctl", "suspend"] },
+        { label: "Hibernate", icon: "document-save-symbolic", command: ["systemctl", "hibernate"] },
+        { label: "Quit Hyprland", icon: "system-log-out-symbolic", command: ["hyprctl", "dispatch", "hl.dsp.exit()"] }
+    ]
+
     readonly property var desktop: ({
         clock: { enabled: true, showTimeZones: true },
         tray: { enabled: true },
